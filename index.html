@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Padaba 💕</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffd6e0, #fff1f2);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .card {
+            background: #ffffff;
+            max-width: 780px;
+            padding: 45px;
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.12);
+            text-align: center;
+            position: relative;
+        }
+        h1 { font-size: 2.6rem; color: #b4536d; margin-bottom: 5px; }
+        h2 { font-size: 1.3rem; color: #9d174d; margin-bottom: 20px; font-weight: normal; }
+        p { font-size: 1.08rem; color: #444; line-height: 1.8; margin-bottom: 18px; }
+        .highlight { background: #ffe4e6; padding: 4px 10px; border-radius: 8px; color: #9f1239; }
+        .hearts { font-size: 2rem; margin-bottom: 14px; }
+        .btn { margin-top: 18px; padding: 15px 34px; background: linear-gradient(135deg, #ec4899, #db2777); color: white; border-radius: 40px; font-weight: bold; border: none; cursor: pointer; }
+        .btn:hover { transform: translateY(-2px); }
+        .typing { font-style: italic; color: #9d174d; min-height: 36px; margin-top: 12px; }
+        .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 12px; margin-top: 18px; }
+        .chip { padding: 12px 16px; border-radius: 18px; border: 1px solid #ffe4e6; background: #fff5f7; color: #9f1239; cursor: pointer; font-weight: 600; }
+        .progress { margin-top: 18px; background: #f7d7df; height: 10px; border-radius: 999px; overflow: hidden; }
+        .bar { height: 100%; width: 0%; background: linear-gradient(90deg, #ec4899, #db2777); transition: width .3s ease; }
+        .meta { margin-top: 8px; font-size: .95rem; color: #9d174d; }
+        .mood { margin-top: 18px; }
+        .mood button { font-size: 1.2rem; background: none; border: none; cursor: pointer; margin: 0 6px; }
+        .note { margin-top: 16px; padding: 14px; border-radius: 14px; background: #fff5f7; color: #7a1f3d; min-height: 24px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="hearts" id="heartRow">💗 💞 💗</div>
+        <h1>My Dear Baba</h1>
+        <h2>This is a little reminder from me to you</h2>
+
+        <p>
+            I know your thesis has been taking so much of your energy today.
+            Some days feel heavy, some days feel endless but through all of it,
+            you remain <span class="highlight">the strongest woman I know</span>.
+        </p>
+        <p>
+            I watch you try, even when you’re tired. I see how much effort you give,
+            even when no one else notices. And I fall in love with you more every time
+            you don’t give up.
+        </p>
+        <p>
+            I LOVE YOU SO MUCH PADABA KO! 💞
+        </p>
+
+
+        <button class="btn" onclick="encourage()">Tap this when you need me 💕</button>
+        <div class="typing" id="message"></div>
+
+        <div class="row">
+            <button class="chip" onclick="finishTask()">I finished a small task 🤍</button>
+            <button class="chip" onclick="setGentleGoal()">Set today’s gentle goal ✍️</button>
+            <button class="chip" onclick="resetToday()">I feel overwhelmed 🌸</button>
+        </div>
+
+        <div class="progress"><div class="bar" id="bar"></div></div>
+        <div class="meta" id="meta"></div>
+
+        <div class="mood">
+            <p>How are you feeling right now?</p>
+            <button onclick="setMood('😞')">😞</button>
+            <button onclick="setMood('😐')">😐</button>
+            <button onclick="setMood('🙂')">🙂</button>
+            <button onclick="setMood('😊')">😊</button>
+            <button onclick="setMood('💖')">💖</button>
+        </div>
+
+        <div class="note" id="note"></div>
+    </div>
+
+<script>
+    const messages = [
+        "I believe in you more than you know — always have, always will.",
+        "Even your tired days are beautiful to me.",
+        "This thesis doesn’t define you — your courage does.",
+        "One small step is still a step forward.",
+        "I’m so proud of you, right now, exactly as you are."
+    ];
+
+    const moods = {
+        '😞': 'It’s okay to feel down. Rest if you need. I’m here.',
+        '😐': 'You’re doing your best — and that’s enough.',
+        '🙂': 'I can feel your quiet strength today.',
+        '😊': 'Your smile gives me hope too.',
+        '💖': 'My heart is right beside yours.'
+    };
+
+    const todayKey = new Date().toDateString();
+    const state = JSON.parse(localStorage.getItem('love:'+todayKey) || '{"clicks":0,"tasks":0,"goal":"","mood":""}');
+
+    const messageEl = document.getElementById('message');
+    const bar = document.getElementById('bar');
+    const meta = document.getElementById('meta');
+    const note = document.getElementById('note');
+
+    restore();
+
+    function save(){ localStorage.setItem('love:'+todayKey, JSON.stringify(state)); }
+
+    function restore(){ updateProgress(); if(state.mood) note.textContent = moods[state.mood]; }
+
+    function encourage(){ state.clicks++; typeText(messages[Math.floor(Math.random()*messages.length)]); save(); }
+
+    function finishTask(){ state.tasks++; updateProgress(); save(); }
+
+    function setGentleGoal(){ const g = prompt('One gentle goal for today:'); if(!g) return; state.goal = g; note.textContent = 'Today’s gentle goal: ' + g; save(); }
+
+    function resetToday(){ if(!confirm('Start fresh for today? 🌸')) return; state.clicks=0; state.tasks=0; state.goal=''; state.mood=''; localStorage.removeItem('love:'+todayKey); messageEl.textContent='Be gentle with yourself. I’m still here. 🤍'; updateProgress(); }
+
+    function setMood(m){ state.mood=m; note.textContent=moods[m]; save(); }
+
+    function updateProgress(){ const pct = Math.min(100, state.tasks*20); bar.style.width=pct+'%'; meta.textContent=`Love taps: ${state.clicks} • Small wins: ${state.tasks}`; }
+
+    function typeText(text){ messageEl.textContent=''; let i=0; const t=setInterval(()=>{ messageEl.textContent+=text.charAt(i++); if(i>=text.length) clearInterval(t); },30); }
+</script>
+</body>
+</html>
